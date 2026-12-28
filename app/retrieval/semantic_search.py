@@ -1,5 +1,5 @@
 import numpy as np
-from embeddings import embed_text
+from app.embeddings.embedder import embed_text
 
 
 def cosine_similarity(
