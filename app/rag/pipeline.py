@@ -6,6 +6,7 @@ from app.ingestion.chunking import chunk_documents
 from app.embeddings.embedder import embed_documents
 from app.retrieval.context_builder import build_context
 from app.retrieval.prompt_builder import build_prompt
+from app.generation.llm import generate_response
 
 DEFAULT_FILE_PATH = (
     Path(__file__).resolve().parents[2] / "data/documents/DS_Hande_Shubham.pdf"
@@ -52,6 +53,7 @@ def run_indexing_pipeline(
 
     return embed_documents(chunks)
 
+
 def run_query_pipeline(
     user_query: str, embedded_chunks: list[dict], top_k: int = 3
 ) -> str:
@@ -87,13 +89,32 @@ def run_query_pipeline(
     chunks = search_chunks(user_query, embedded_chunks, top_k)
     context = build_context(chunks)
     prompt = build_prompt(user_query, context)
-
-    return prompt
+    response = generate_response(prompt=prompt)
+    return response
 
 
 if __name__ == "__main__":
     indexed_chunks = run_indexing_pipeline()
-    prompt = run_query_pipeline(
-        "give me PROFESSIONAL SUMMARY", indexed_chunks, top_k=3
-    )
-    print(prompt)
+    print("RAG assistant ready. Ask a question, or type 'quit' to stop.")
+
+    while True:
+        try:
+            user_query = input("You: ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print("\nGoodbye.")
+            break
+
+        if user_query.lower() in {"quit", "exit"}:
+            print("Goodbye.")
+            break
+        if not user_query:
+            print("Please enter a question.")
+            continue
+
+        try:
+            answer = run_query_pipeline(user_query, indexed_chunks, top_k=3)
+        except (TypeError, ValueError, RuntimeError) as exc:
+            print(f"Error: {exc}")
+            continue
+
+        print(f"Assistant: {answer}")

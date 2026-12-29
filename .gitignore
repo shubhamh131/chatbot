@@ -2,18 +2,65 @@
 __pycache__/
 *.py[cod]
 *.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 
 # Ignore virtual environments (Windows/Linux/macOS)
+.venv/
 venv/
 env/
 
-# Ignore system files
+# IDE and system files
+.idea/
+.vscode/
 .DS_Store
 Thumbs.db
 
-# Ignore logs and environment files
+# Environment files and secrets
 *.log
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+credentials.json
+secrets.*
+.aws/
+
+# Local documents, embeddings, and vector stores
+data/documents/
+data/embeddings/
+/embeddings/
+vector_store/
+chroma_db/
+*.faiss
+*.npy
+*.npz
+*.sqlite3
+*.db
+
+# Generated model/training artifacts
+checkpoints/
+logs/
+plots/
+models/
+*.h5
+*.pkl
+
+# Temporary files and caches
+.cache/
+cache/
+.tmp/
+tmp/
+temp/
+*.tmp
+*.temp
+*.swp
+*.swo
 
 # Ignore binary/shared libraries
 *.dll
@@ -22,7 +69,4 @@ Thumbs.db
 
 # Ignore Jupyter notebooks checkpoints (if any)
 .ipynb_checkpoints/
-
-# VS Code settings (optional)
-.vscode/
 .test/

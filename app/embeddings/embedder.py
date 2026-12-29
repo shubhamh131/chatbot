@@ -1,11 +1,10 @@
 import functools
 from typing import Any
 
-from sentence_transformers import SentenceTransformer
-
-
 @functools.lru_cache(maxsize=1)
 def _get_model():
+    from sentence_transformers import SentenceTransformer
+
     model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
     return model
 
