@@ -1,15 +1,13 @@
 from pathlib import Path
 
-from app.retrieval.semantic_search import search_chunks
 from app.ingestion.loaders import load_document
 from app.ingestion.chunking import chunk_documents
-from app.embeddings.embedder import embed_documents
 from app.retrieval.context_builder import build_context
 from app.retrieval.prompt_builder import build_prompt
 from app.generation.llm import generate_response
 
 DEFAULT_FILE_PATH = (
-    Path(__file__).resolve().parents[2] / "data/documents/DS_Hande_Shubham.pdf"
+    Path(__file__).resolve().parents[2] / "data/documents/college_information_dummy.pdf"
 )
 
 
@@ -51,6 +49,8 @@ def run_indexing_pipeline(
     if not chunks:
         raise ValueError(f"Document produced no text chunks: {path}")
 
+    from app.embeddings.embedder import embed_documents
+
     return embed_documents(chunks)
 
 
@@ -86,6 +86,8 @@ def run_query_pipeline(
         raise TypeError(f"top_k must be an integer, got {type(top_k).__name__}")
     if top_k <= 0:
         raise ValueError("top_k must be greater than zero")
+    from app.retrieval.semantic_search import search_chunks
+
     chunks = search_chunks(user_query, embedded_chunks, top_k)
     context = build_context(chunks)
     prompt = build_prompt(user_query, context)

@@ -1,5 +1,4 @@
 import numpy as np
-from app.embeddings.embedder import embed_text
 
 
 def cosine_similarity(
@@ -44,6 +43,8 @@ def search_chunks(
         raise TypeError(f"top_k must be an integer, got {type(top_k).__name__}")
     if top_k <= 0:
         raise ValueError("top_k must be greater than zero")
+
+    from app.embeddings.embedder import embed_text
 
     user_embed = embed_text(user_query)
     scored_chunks: list[dict[str, object]] = []

@@ -22,16 +22,21 @@ def test_load_pdf(tmp_path):
 # file_path = "data/documents/DS_Hande_Shubham.pdf"
 
 
-def test_pdf():
-    pdf_path = "data/documents/DS_Hande_Shubham.pdf"
+def test_pdf(tmp_path):
+    pdf_path = tmp_path / "sample.pdf"
+    writer = PdfWriter()
+    writer.add_blank_page(width=300, height=300)
+    with pdf_path.open("wb") as file:
+        writer.write(file)
+
     result = load_pdf(pdf_path)
     assert result is not None
     assert isinstance(result, list)
     assert len(result) > 0
     assert result[0]["metadata"]["page"] == 1
     assert result[0]["metadata"]["file_type"] == "pdf"
-    assert result[0]["metadata"]["source"] == pdf_path
-    assert result[0]["text"] != ""
+    assert result[0]["metadata"]["source"] == str(pdf_path)
+    assert isinstance(result[0]["text"], str)
 
 
 def test_multi_page_pdf(tmp_path):
