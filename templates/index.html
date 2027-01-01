@@ -3,72 +3,81 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f8f8f7" />
     <title>GLITCH | AI Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700&display=swap"
+      rel="stylesheet"
+    />
     <link
       rel="stylesheet"
       href="{{ url_for('static', filename='style.css') }}"
     />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-    />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap"
-      rel="stylesheet"
-    />
   </head>
   <body>
-    <div class="app-container">
-      <div class="chat-container">
-        <div class="chat-header">
-          <div class="logo">
-            <div class="logo-icon">G</div>
-            <h1>GLITCH</h1>
-          </div>
-          <div class="header-actions">
-            <button id="theme-toggle" aria-label="Toggle dark mode">
-              <i class="fas fa-moon"></i>
-            </button>
-            <button id="clear-chat" aria-label="Clear conversation">
-              <i class="fas fa-trash-alt"></i>
-            </button>
-          </div>
-        </div>
+    <div class="app-shell">
+      <header class="chat-header">
+        <a class="brand" href="/" aria-label="GLITCH home">
+          <span class="brand-mark" aria-hidden="true">G</span>
+          <span class="brand-name">GLITCH</span>
+          <span class="brand-divider" aria-hidden="true">/</span>
+          <span class="brand-description">AI Assistant</span>
+        </a>
+        <button class="clear-button" id="clear-chat" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7h16M9 7V4h6v3m3 0-.8 13H6.8L6 7m4 3v6m4-6v6" />
+          </svg>
+          <span>Clear chat</span>
+        </button>
+      </header>
 
-        <div id="chat-box">
+      <main class="chat-layout">
+        <section
+          id="chat-box"
+          class="chat-box"
+          aria-label="Chat messages"
+          aria-live="polite"
+        >
           <div class="welcome-message">
-            <div class="welcome-icon">
-              <i class="fas fa-robot"></i>
-            </div>
-            <h2>Hello, I'm GLITCH</h2>
-            <p>Your AI assistant. How can I help you today?</p>
+            <span class="welcome-mark" aria-hidden="true">G</span>
+            <h1>How can I help?</h1>
+            <p>Ask a question and I’ll find an answer from the documents.</p>
           </div>
-          <!-- Chat messages will appear here -->
-          <div class="input-features">
-            <div class="typing-indicator" id="typing-indicator">
-              <span></span> <span></span> <span></span>
-            </div>
+          <div class="typing-indicator" id="typing-indicator" aria-hidden="true">
+            <span class="assistant-mark" aria-hidden="true">G</span>
+            <span>GLITCH is thinking</span>
+            <span class="typing-dots" aria-hidden="true"><i></i><i></i><i></i></span>
           </div>
-        </div>
+        </section>
 
-        <div class="chat-input-container">
-          <div class="chat-input">
-            <input
-              type="text"
+        <div class="composer-wrap">
+          <form class="composer" id="chat-form">
+            <label class="visually-hidden" for="user-input">Your message</label>
+            <textarea
               id="user-input"
-              placeholder="Type a message..."
+              rows="1"
+              maxlength="500"
+              placeholder="Message GLITCH..."
               autocomplete="off"
               autofocus
-            />
-            <button id="send-btn" aria-label="Send message">
-              <i class="fas fa-paper-plane"></i>
+            ></textarea>
+            <button id="send-btn" class="send-button" type="submit" aria-label="Send message">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 19V5m-6 6 6-6 6 6" />
+              </svg>
             </button>
-          </div>
+          </form>
+          <p class="composer-hint">Enter to send <span>·</span> Shift + Enter for a new line</p>
         </div>
-      </div>
+      </main>
     </div>
+
+    <footer class="page-footer">
+      <span><span class="footer-mark" aria-hidden="true">G</span> GLITCH <span class="footer-note">· Document assistant</span></span>
+      <span>Answers grounded in your documents</span>
+    </footer>
 
     <script src="{{ url_for('static', filename='script.js') }}"></script>
   </body>

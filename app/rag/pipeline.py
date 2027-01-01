@@ -56,7 +56,7 @@ def run_indexing_pipeline(
 
 def run_query_pipeline(
     user_query: str, embedded_chunks: list[dict], top_k: int = 3
-) -> str:
+) -> dict[str, object]:
     if not isinstance(user_query, str):
         raise TypeError(f"user_query must be a string, got {type(user_query).__name__}")
     if not user_query.strip():
@@ -92,7 +92,21 @@ def run_query_pipeline(
     context = build_context(chunks)
     prompt = build_prompt(user_query, context)
     response = generate_response(prompt=prompt)
-    return response
+    sources = []
+    for index, chunk in enumerate(chunks, start=1):
+        metadata = chunk.get("metadata", {})
+        if not isinstance(metadata, dict):
+            metadata = {}
+        source = metadata.get("source")
+        source_name = Path(source).name if isinstance(source, str) else "Unknown source"
+        citation: dict[str, object] = {"id": index, "source": source_name}
+        if metadata.get("page") is not None:
+            citation["page"] = metadata["page"]
+        if metadata.get("chunk_index") is not None:
+            citation["chunk_index"] = metadata["chunk_index"]
+        sources.append(citation)
+
+    return {"answer": response, "sources": sources}
 
 
 if __name__ == "__main__":
@@ -114,9 +128,9 @@ if __name__ == "__main__":
             continue
 
         try:
-            answer = run_query_pipeline(user_query, indexed_chunks, top_k=3)
+            result = run_query_pipeline(user_query, indexed_chunks, top_k=3)
         except (TypeError, ValueError, RuntimeError) as exc:
             print(f"Error: {exc}")
             continue
 
-        print(f"Assistant: {answer}")
+        print(f"Assistant: {result['answer']}")

@@ -23,7 +23,8 @@ Rules:
 - When asked to summarise, rewrite the information concisely in your own words.
 - Preserve important facts, skills, qualifications, and achievements.
 - Never invent or assume information that is not present in the context.
-- If the context does not contain the requested information, clearly say so.
+- If the context does not contain enough information to answer, reply: "I don't have prior knowledge about that query."
+- When the context includes [Source N: ...] labels, cite factual claims with the matching [N] marker. Do not invent or change citation numbers.
 """
 
 DEFAULT_MODEL = "openai/gpt-oss-20b"
