@@ -2,6 +2,7 @@ from pathlib import Path
 
 from app.ingestion.loaders import load_document
 from app.ingestion.chunking import chunk_documents
+from app.retrieval.faiss_store import build_faiss_index, search_faiss_index
 from app.retrieval.context_builder import build_context
 from app.retrieval.prompt_builder import build_prompt
 from app.generation.llm import generate_response
@@ -9,6 +10,8 @@ from app.generation.llm import generate_response
 DEFAULT_FILE_PATH = (
     Path(__file__).resolve().parents[2] / "data/documents/college_information_dummy.pdf"
 )
+_faiss_index = None
+_faiss_index_chunks: list[dict] | None = None
 
 
 def run_indexing_pipeline(
@@ -51,7 +54,11 @@ def run_indexing_pipeline(
 
     from app.embeddings.embedder import embed_documents
 
-    return embed_documents(chunks)
+    embedded_chunks = embed_documents(chunks)
+    global _faiss_index, _faiss_index_chunks
+    _faiss_index = build_faiss_index(embedded_chunks)
+    _faiss_index_chunks = embedded_chunks
+    return embedded_chunks
 
 
 def run_query_pipeline(
@@ -86,9 +93,20 @@ def run_query_pipeline(
         raise TypeError(f"top_k must be an integer, got {type(top_k).__name__}")
     if top_k <= 0:
         raise ValueError("top_k must be greater than zero")
-    from app.retrieval.semantic_search import search_chunks
+    global _faiss_index, _faiss_index_chunks
+    if _faiss_index is None or _faiss_index_chunks is not embedded_chunks:
+        _faiss_index = build_faiss_index(embedded_chunks)
+        _faiss_index_chunks = embedded_chunks
 
-    chunks = search_chunks(user_query, embedded_chunks, top_k)
+    from app.embeddings.embedder import embed_text
+
+    query_embedding = embed_text(user_query)
+    chunks = search_faiss_index(
+        query_embedding=query_embedding,
+        index=_faiss_index,
+        embedded_chunks=embedded_chunks,
+        top_k=top_k,
+    )
     context = build_context(chunks)
     prompt = build_prompt(user_query, context)
     response = generate_response(prompt=prompt)
